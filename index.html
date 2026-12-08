@@ -7690,7 +7690,8 @@
       ],
       tiktok: [
         { name: 'สภาจำลองวุฒิสภา', handle: '@sapajamlong', url: 'https://www.tiktok.com/@sapajamlong',
-          badgeAs: 'project',   // บัญชีของโครงการ → ป้าย "โครงการ" (แต่ยังเรียงอยู่ในกลุ่มสื่อ TikTok)
+          group: 'project',                  // บัญชีของโครงการ → อยู่ในหมวด "ช่องทางของโครงการ"
+          placeAfter: 'สภาจำลอง วุฒิสภา',     // วางต่อจากการ์ดแฟนเพจชื่อนี้ (ลำดับการ์ดไล่ใหม่อัตโนมัติ)
           logo: (((window.SENATE_BRAND_UNIVERSE || {}).items || []).find(function (x) { return x.id === 'mock-senate'; }) || {}).logoSquare || '',
           stats: '98 ผู้ติดตาม',
           short: 'โครงการสภาจำลองสัญจร โดย สำนักงานเลขาธิการวุฒิสภา',
@@ -7749,6 +7750,14 @@
     FOLLOW_CHANNELS.facebook.forEach((c, i) => ITEMS.push(Object.assign({ type: 'facebook', kicker: 'แฟนเพจ ' + (i + 1), cardKicker: 'แฟนเพจ', n: i }, c)));
     FOLLOW_CHANNELS.youtube.forEach((c, i) => ITEMS.push(Object.assign({ type: 'youtube', kicker: 'ช่อง YouTube', cardKicker: 'YouTube', n: i }, c)));
     FOLLOW_CHANNELS.tiktok.forEach((c, i) => ITEMS.push(Object.assign({ type: 'tiktok', kicker: 'TikTok ' + (i + 1), cardKicker: 'TikTok', n: i }, c)));
+    // ช่องทางที่ระบุ placeAfter: ย้ายไปต่อท้ายการ์ดที่ชื่อตรงกัน (เช่น TikTok ของโครงการ ต่อจากแฟนเพจโครงการเดียวกัน)
+    ITEMS.filter((it) => it.placeAfter).forEach((it) => {
+      const from = ITEMS.indexOf(it);
+      const target = ITEMS.findIndex((x) => x !== it && x.name === it.placeAfter);
+      if (target === -1) return;
+      ITEMS.splice(from, 1);
+      ITEMS.splice(ITEMS.indexOf(ITEMS.find((x) => x.name === it.placeAfter)) + 1, 0, it);
+    });
     const ALL_INDEX = ITEMS.length;   // หน้าจอสุดท้าย = รวมทุกช่องทาง
 
     /* ---------- Facebook page ---------- */
