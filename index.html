@@ -1705,6 +1705,12 @@
     html .mission-act-name { font-size: 1.3125rem; line-height: 1.45; }
     html .mission-act-meta { font-size: 1.125rem; color: #DCE2EA; gap: 0.35rem 1.1rem; margin-top: 0.5rem; }
     html .mission-act-meta svg { width: 18px; height: 18px; }
+    /* ป้าย "ครั้งที่" — พื้นฟ้าทึบ ตัวอักษรเข้ม (คอนทราสต์ ~9:1) วางต่อท้ายชื่อโครงการ */
+    html .session-badge { display: inline-flex; align-items: baseline; gap: 0.3rem; margin-left: 0.6rem; padding: 0.15rem 0.7rem 0.2rem; border-radius: 0.55rem; background: #22B8FF; color: #04121E; line-height: 1.25; white-space: nowrap; vertical-align: 0.1em; box-shadow: 0 0 0 3px rgba(34, 184, 255, 0.18); }
+    html .session-badge.is-lead { margin-left: 0; }
+    html .session-badge-label { font-size: 0.95rem; font-weight: 600; }
+    html .session-badge-no { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    html.theme-light .session-badge { background: #1D5BE0; color: #FFFFFF; box-shadow: 0 0 0 3px rgba(29, 91, 224, 0.15); }
     html .mission-stage { display: inline-block; font-weight: 600; color: #7DD3FC; background: rgba(34, 184, 255, 0.12); border: 1px solid rgba(34, 184, 255, 0.3); padding: 0.1rem 0.7rem; border-radius: 999px; }
     html.theme-light .mission-stage { color: #1D4ED8; background: rgba(29, 78, 216, 0.08); border-color: rgba(29, 78, 216, 0.25); }
     html .mission-act-detail { font-size: 1.125rem; color: #E6EAF0; font-weight: 400; line-height: 1.7; }
@@ -7093,6 +7099,9 @@
     // โครงการที่ช่อง "สถานที่" ในระบบกรอกเป็นชื่อขั้นตอน (รับสมัคร, ประกาศรายชื่อ, รอบคัดเลือก ฯลฯ)
     // → แสดงเป็นป้ายขั้นตอน ไม่ใช้ไอคอนหมุดแผนที่
     const TIMELINE_STAGE_PROJECTS = ['senate-gbl', 'senate-quiz'];
+    window.dppsSessionBadge = function (a) {
+      return a && a.session ? '<span class="session-badge"><span class="session-badge-label">ครั้งที่</span><span class="session-badge-no">' + (+a.session) + '</span></span>' : '';
+    };
 
     function mapApiItem(row) {
       // ปรับชื่อฟิลด์จากระบบของคุณตรงนี้ เช่น
@@ -7106,6 +7115,9 @@
         }
       }
       if (row && TIMELINE_STAGE_PROJECTS.indexOf(row.project) !== -1) row.isStage = true;
+      // "ครั้งที่ 3" → ป้ายเด่นข้างชื่อโครงการ (แทนบรรทัดรายละเอียดที่จมอยู่ล่างการ์ด)
+      const ss = row && /^\s*ครั้งที่\s*(\d+)\s*$/.exec(String(row.detail || ''));
+      if (ss) { row.session = +ss[1]; row.detail = ''; }
       return row;
     }
 
@@ -7346,7 +7358,7 @@
             '<span class="mission-act-no">' + (i + 1) + '</span>' +
             '<div class="mission-act-body">' +
               (logo ? '<img class="mission-act-logo" src="' + esc(logo) + '" alt="โลโก้ ' + esc(name) + '" loading="lazy" />' : '') +
-              '<div class="mission-act-name">' + esc(name) + '</div>' +
+              '<div class="mission-act-name">' + esc(name) + window.dppsSessionBadge(a) + '</div>' +
               '<div class="mission-act-meta">' +
                 '<span>' + ICON_CAL + fmtDate(a) + '</span>' +
                 (a.venue ? '<span>' + (a.isStage ? '<b class="mission-stage">' + esc(a.venue) + '</b>' : ICON_PIN + esc(a.venue)) + '</span>' : '') +
@@ -8364,7 +8376,7 @@
             '<div class="shrink-0 text-center md:w-40"><div class="text-4xl sm:text-5xl font-semibold text-white tabular-nums">' + (PX.parseD(feat.date) || {}).d + '</div>' +
             '<div class="text-sm text-accent-400 font-medium mt-1">' + (function () { const q = PX.parseD(feat.date); return q ? PX.TH_MS[q.m - 1] + ' ' + q.y : ''; })() + '</div>' +
             (when ? '<div class="inline-block mt-3 px-3 py-1 rounded-full text-[11px] font-semibold bg-accent-400/15 text-accent-400 border border-accent-400/30">' + when + '</div>' : '') + '</div>' +
-            '<div class="min-w-0 md:border-l md:border-white/10 md:pl-8"><div class="text-lg sm:text-xl font-semibold text-white leading-snug">' + esc(feat.detail || '') + '</div>' +
+            '<div class="min-w-0 md:border-l md:border-white/10 md:pl-8"><div class="text-lg sm:text-xl font-semibold text-white leading-snug">' + esc(feat.detail || '') + (feat.session ? window.dppsSessionBadge(feat).replace('session-badge"', 'session-badge is-lead"') : '') + '</div>' +
             '<div class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-400"><span class="inline-flex items-center gap-1.5">' + ICON_CAL + PX.fmtDate(feat) + '</span>' +
             (feat.venue ? '<span class="inline-flex items-center gap-1.5">' + (feat.isStage ? '<b class="mission-stage">' + esc(feat.venue) + '</b>' : ICON_PIN + esc(feat.venue)) + '</span>' : '') + '</div></div></div></section>';
         }
@@ -8391,7 +8403,7 @@
                 '<div class="plx-card p-4 sm:p-5"><div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">' +
                 '<span class="inline-flex items-center gap-1.5 font-semibold ' + (past ? 'text-slate-400' : 'text-accent-400') + '">' + ICON_CAL + PX.fmtDate(a) + '</span>' +
                 (past ? '<span class="text-slate-500">ดำเนินการแล้ว</span>' : '<span class="px-2 py-0.5 rounded-full bg-accent-400/15 text-accent-400 font-semibold">' + (PX.whenLabel(a) || 'กำลังจะมาถึง') + '</span>') + '</div>' +
-                '<div class="text-sm sm:text-base text-white mt-2 leading-relaxed">' + esc(a.detail || '') + '</div>' +
+                (a.detail || a.session ? '<div class="text-sm sm:text-base text-white mt-2 leading-relaxed">' + esc(a.detail || '') + (a.session ? window.dppsSessionBadge(a).replace('session-badge"', 'session-badge is-lead"') : '') + '</div>' : '') +
                 (a.venue ? '<div class="inline-flex items-center gap-1.5 text-xs text-slate-400 mt-2">' + (a.isStage ? '<b class="mission-stage">' + esc(a.venue) + '</b>' : ICON_PIN + esc(a.venue)) + '</div>' : '') +
                 '</div></div>';
             }).join('') + '</div></div></div>' +
