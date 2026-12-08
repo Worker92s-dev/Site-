@@ -7689,6 +7689,12 @@
         }
       ],
       tiktok: [
+        { name: 'สภาจำลองวุฒิสภา', handle: '@sapajamlong', url: 'https://www.tiktok.com/@sapajamlong',
+          badgeAs: 'project',   // บัญชีของโครงการ → ป้าย "โครงการ" (แต่ยังเรียงอยู่ในกลุ่มสื่อ TikTok)
+          logo: (((window.SENATE_BRAND_UNIVERSE || {}).items || []).find(function (x) { return x.id === 'mock-senate'; }) || {}).logoSquare || '',
+          stats: '98 ผู้ติดตาม',
+          short: 'โครงการสภาจำลองสัญจร โดย สำนักงานเลขาธิการวุฒิสภา',
+          desc: 'โครงการสภาจำลองสัญจร โดย สำนักงานเลขาธิการวุฒิสภา' },
         { name: 'วันนี้ “เผยแพร่” ทำอะไร', handle: '@dailydpps', url: 'https://www.tiktok.com/@dailydpps',
           logo: TT_DAILYDPPS_LOGO_IMG,
           stats: '426 ผู้ติดตาม · 13.4K ถูกใจ',
@@ -7879,12 +7885,12 @@
         '<span class="follow-group-title">' + esc(GROUPS[g].title) + '</span>' +
         '<span class="follow-group-sub">' + esc(GROUPS[g].sub) + '</span>' +
       '</div>';
-    const cardHTML = (i, kicker, title, desc, active, grp) =>
+    const cardHTML = (i, kicker, title, desc, active, grp, badgeGrp) =>
       '<button type="button" data-screen="' + i + '" class="mobile-screen-tab w-full text-left p-5 rounded-2xl border transition-all duration-300 ' +
         (active ? 'bg-slate-950 text-white border-slate-900 shadow-xl' : 'bg-slate-50 hover:bg-slate-100 text-slate-900 border-slate-200') + '">' +
         '<div class="flex items-center justify-between mb-2">' +
           '<span class="flex items-center gap-2 flex-wrap"><span class="text-[11px] font-semibold uppercase tracking-[0.18em] ' + (active ? 'text-accent-400' : 'text-accent-500') + '">' + String(i + 1).padStart(2, '0') + ' / ' + esc(kicker) + '</span>' +
-            (grp ? '<span class="follow-badge follow-badge-' + grp + '">' + esc(GROUPS[grp].badge) + '</span>' : '') + '</span>' +
+            (grp ? '<span class="follow-badge follow-badge-' + (badgeGrp || grp) + '">' + esc(GROUPS[badgeGrp || grp].badge) + '</span>' : '') + '</span>' +
           '<span class="w-2 h-2 rounded-full ' + (active ? 'bg-accent-400' : 'bg-slate-300') + '"></span>' +
         '</div>' +
         '<h3 class="text-base font-semibold mb-1">' + esc(title) + '</h3>' +
@@ -7893,7 +7899,7 @@
     listEl.innerHTML =
       ITEMS.map((it, i) => {
         const g = groupOf(it), prev = i > 0 ? groupOf(ITEMS[i - 1]) : null;
-        return (g !== prev ? groupHeader(g) : '') + cardHTML(i, it.cardKicker, it.name, it.short || it.desc || '', i === 0, g);
+        return (g !== prev ? groupHeader(g) : '') + cardHTML(i, it.cardKicker, it.name, it.short || it.desc || '', i === 0, g, GROUPS[it.badgeAs] ? it.badgeAs : '');
       }).join('') +
       // (เอาการ์ด "รวมทุกช่องทาง" ออกจากรายการแล้ว — ยังเปิดได้จากปุ่ม "ทั้งหมด" ในแถบล่างของโทรศัพท์)
       '<div class="h-6" aria-hidden="true"></div>';
