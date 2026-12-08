@@ -8744,7 +8744,8 @@
           date: '28 ตุลาคม 2569',
           location: 'ภาคตะวันออกเฉียงเหนือ',
           thumbnail: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1000&q=80',
-          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+          // คลิปจาก Facebook: วางลิงก์คลิป (ลิงก์แชร์ /share/v/… , /videos/… หรือ /reel/…)
+          facebook: 'https://www.facebook.com/share/v/1MkrGX2svF/',
         },
         {
           id: 'vid-02',
@@ -8862,6 +8863,7 @@
       }
       VIDEO_ARCHIVE.forEach((v) => {
         v.ytId = parseYouTube(v.youtube) || parseYouTube(v.videoUrl);
+        v.fbUrl = /^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\//i.test(String(v.facebook || '')) ? String(v.facebook) : '';
         if (v.ytId && !v.thumbnail) {
           v.thumbnail = 'https://i.ytimg.com/vi/' + v.ytId + '/maxresdefault.jpg';
           v.thumbAlt = 'https://i.ytimg.com/vi/' + v.ytId + '/hqdefault.jpg';
@@ -8926,6 +8928,8 @@
       const ytActions = $('mvs-yt-actions');
       const ytOpen = $('mvs-yt-open');
       let ytMode = false;
+      let fbMode = false;          // คลิป Facebook ใช้กรอบเดียวกับ YouTube (เล่นผ่านตัวเล่นของ Facebook)
+      const ytOpenHTML = ytOpen ? ytOpen.innerHTML : '';
       let ytAlive = false, ytWatchdog = null;
       const ytBlocked = $('mvs-yt-blocked');
       function hideYtBlocked() { clearTimeout(ytWatchdog); ytBlocked.style.display = 'none'; }
@@ -9112,6 +9116,16 @@
         const current = VIDEO_ARCHIVE[currentVideoIndex];
         if (!current) return;
 
+        if (fbMode) {
+          if (!ytFrame.getAttribute('src')) {
+            ytFrame.src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(current.fbUrl) +
+              '&show_text=false&autoplay=true&width=1280';
+            ytFrame.style.display = 'block';
+            posterEl.style.opacity = '0';
+          }
+          isPlaying = true;
+          return;
+        }
         if (ytMode) {
           if (!ytFrame.getAttribute('src')) {
             ytFrame.src = ytSrc(current.ytId);
@@ -9190,14 +9204,21 @@
         modalMeta.textContent = [item.location, item.date, item.duration].filter(Boolean).join('  ·  ');
 
         // สลับโหมด YouTube / วิดีโอไฟล์
-        ytMode = !!item.ytId;
+        fbMode = !item.ytId && !!item.fbUrl;
+        ytMode = !!item.ytId || fbMode;
         ytFrame.removeAttribute('src');
         ytFrame.style.display = 'none';
         hideYtBlocked();
         ctrlBar.style.display = ytMode ? 'none' : '';
         clickLayer.style.display = ytMode ? 'none' : '';
         ytActions.style.display = ytMode ? 'inline-flex' : 'none';
-        if (ytMode) ytOpen.href = 'https://www.youtube.com/watch?v=' + item.ytId;
+        if (fbMode) {
+          ytOpen.href = item.fbUrl;
+          ytOpen.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>เปิดใน Facebook';
+        } else if (ytMode) {
+          ytOpen.href = 'https://www.youtube.com/watch?v=' + item.ytId;
+          ytOpen.innerHTML = ytOpenHTML;
+        }
 
         setThumb(posterEl, item);
         posterEl.alt = item.title;
