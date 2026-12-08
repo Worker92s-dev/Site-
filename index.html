@@ -9330,7 +9330,71 @@
         if (img) { img.alt = f.title; setThumb(img, f); }
         const trg = $('mvs-feat-trigger');
         if (trg) trg.setAttribute('aria-label', 'เล่นวิดีโอหลัก: ' + f.title);
+        initFeaturedAutoplay(f, trg);
       })();
+
+      /* ---------- วิดีโอหลักเล่นเองแบบปิดเสียงเมื่อเลื่อนมาเจอ (แบบ Facebook) ----------
+         เลื่อนพ้นจอ = หยุด · กลับมาเห็น = เล่นต่อ · แตะ = เปิดหน้าต่างดูพร้อมเสียงตั้งแต่ต้น
+         ไม่เล่นเองถ้าผู้ใช้ตั้งค่าลดการเคลื่อนไหว หรือเปิดโหมดประหยัดเน็ต */
+      function initFeaturedAutoplay(f, trg) {
+        const box = trg && trg.querySelector('.aspect-video');
+        if (!box || !f.ytId || !('IntersectionObserver' in window)) return;
+        if (reduced || (navigator.connection && navigator.connection.saveData)) return;
+        const id = String(f.ytId).replace(/[^A-Za-z0-9_-]/g, '');
+        if (!id) return;
+        const origin = /^https?:/.test(location.protocol) ? '&origin=' + encodeURIComponent(location.origin) : '';
+        let frame = null, ready = false, visible = false, modalOpen = false;
+        const ring = box.querySelector('.mvs-play-ring');
+        const shade = box.querySelector('.bg-gradient-to-t');
+        const hint = document.createElement('span');
+        hint.className = 'mvs-autoplay-hint';
+        hint.setAttribute('aria-hidden', 'true');
+        hint.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>แตะเพื่อดูพร้อมเสียง';
+        hint.style.cssText = 'position:absolute;top:14px;right:14px;z-index:3;display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;background:rgba(8,10,16,.72);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);pointer-events:none';
+        box.appendChild(hint);
+        function cmd(func) {
+          if (!frame || !ready) return;
+          try { frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: [] }), '*'); } catch (_) {}
+        }
+        function setPlaying(on) {
+          if (frame) frame.style.opacity = on ? '1' : '0';
+          if (ring) ring.style.opacity = on ? '0' : '';
+          if (shade) shade.style.opacity = on ? '0.35' : '';
+          hint.style.display = on ? 'inline-flex' : 'none';
+        }
+        function sync() {
+          const play = visible && !modalOpen && !document.hidden;
+          if (play && !frame) {
+            frame = document.createElement('iframe');
+            frame.title = 'ตัวอย่างวิดีโอ (ปิดเสียง): ' + f.title;
+            frame.setAttribute('tabindex', '-1');
+            frame.setAttribute('aria-hidden', 'true');
+            frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+            frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:0;opacity:0;transition:opacity .6s ease;pointer-events:none';
+            frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + id +
+              '&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&enablejsapi=1' + origin;
+            frame.addEventListener('load', function () {
+              ready = true;
+              setTimeout(function () { if (visible && !modalOpen) setPlaying(true); }, 700);
+            });
+            const cover = box.querySelector('img'); if (cover) cover.after(frame); else box.prepend(frame);   // อยู่เหนือภาพปก แต่ใต้ปุ่มและป้าย
+            return;
+          }
+          if (!frame) return;
+          if (play) { cmd('playVideo'); if (ready) setPlaying(true); }
+          else { cmd('pauseVideo'); setPlaying(false); }
+        }
+        new IntersectionObserver(function (es) {
+          visible = es[0].isIntersecting && es[0].intersectionRatio >= 0.55;
+          sync();
+        }, { threshold: [0, 0.55, 0.8] }).observe(box);
+        document.addEventListener('visibilitychange', sync);
+        const modalEl = document.getElementById('mvs-video-modal');
+        if (modalEl) new MutationObserver(function () {
+          modalOpen = modalEl.classList.contains('is-open');
+          sync();
+        }).observe(modalEl, { attributes: true, attributeFilter: ['class'] });
+      }
       renderGallery('all');
       renderFilterCounts();
       moveIndicator();
