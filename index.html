@@ -7065,9 +7065,19 @@
     ======================================================== */
     const TIMELINE_API_URL = 'https://dpps-public-api.mc-manaman2297.workers.dev';   // เช่น 'https://your-server/api/activities?year=2569'
 
+    // โลโก้ของโครงการที่ไม่ได้อยู่ใน 6 ภารกิจ (ใช้ในไทม์ไลน์เท่านั้น) — จับจากคำในชื่อโครงการที่ส่งมาจาก dashboard
+    const TIMELINE_EXTRA_LOGOS = [
+      { words: ['THE LEADER', 'สัมมนาเครือข่าย'], logo: 'data:image/webp;base64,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' },
+    ];
+
     function mapApiItem(row) {
       // ปรับชื่อฟิลด์จากระบบของคุณตรงนี้ เช่น
       // return { project: row.project_code, date: row.start_date, endDate: row.end_date, venue: row.location, detail: row.description };
+      if (row && row.projectName && !row.logo) {
+        const n = String(row.projectName).toLowerCase();
+        const hit = TIMELINE_EXTRA_LOGOS.find(function (x) { return x.words.some(function (w) { return n.indexOf(w.toLowerCase()) !== -1; }); });
+        if (hit) row.logo = hit.logo;
+      }
       return row;
     }
 
