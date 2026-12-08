@@ -1694,6 +1694,23 @@
     html .mission-act-no { font-size: 0.9063rem; }
     html .mission-act-meta { font-size: 0.9063rem; }
     html .mission-act-detail { font-size: 0.9687rem; }
+    /* ===== 04.2 อ่านง่ายสำหรับผู้มีปัญหาทางสายตา: ตัวใหญ่ขึ้น คอนทราสต์สูงขึ้น การ์ดกว้างขึ้น ===== */
+    html .mission-content-card { opacity: 0.6; }                       /* เดือนที่ยังไม่ถึงจางน้อยลง (เดิม 0.22) */
+    html .mission-content-card h3, html .mission-content-card .text-lg { font-size: 1.5rem; }
+    html .mission-content-card .text-xs.text-slate-400 { font-size: 1.0625rem; color: #D1D7E0; }
+    html .mission-content-card .text-\[11px\] { font-size: 1rem; padding: 0.35rem 0.9rem; }
+    html .mission-act { padding: 1.15rem 1.25rem; gap: 1rem; }
+    html .mission-act-no { width: 34px; height: 34px; font-size: 1.0625rem; }
+    html .mission-act-logo { width: 64px; height: 64px; }
+    html .mission-act-name { font-size: 1.3125rem; line-height: 1.45; }
+    html .mission-act-meta { font-size: 1.125rem; color: #DCE2EA; gap: 0.35rem 1.1rem; margin-top: 0.5rem; }
+    html .mission-act-meta svg { width: 18px; height: 18px; }
+    html .mission-act-detail { font-size: 1.125rem; color: #E6EAF0; font-weight: 400; line-height: 1.7; }
+    @media (min-width: 1024px) {                                         /* จอใหญ่: แถวละ 2 การ์ด (เดิม 3) ข้อความไม่ถูกบีบ */
+      html .mission-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      html .mission-acts > li { grid-column: auto !important; }
+      html .mission-acts.is-odd > li:last-child, html .mission-acts.n-1 > li { grid-column: 1 / -1 !important; }
+    }
     html .bu-hint { font-size: 0.8437rem; }
     html .bu-legend-btn { font-size: 0.8437rem; }
     html .bu-dock-label { font-size: 0.8437rem; }
