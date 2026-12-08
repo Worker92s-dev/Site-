@@ -7063,7 +7063,7 @@
            endDate   (ถ้าจัดหลายวัน) · venue สถานที่ · detail รายละเอียด
        ▸ ระบบจัดกลุ่มเป็นการ์ดรายเดือน และเรียงวันที่น้อย → มาก ให้เอง
     ======================================================== */
-    const TIMELINE_API_URL = '';   // เช่น 'https://your-server/api/activities?year=2569'
+    const TIMELINE_API_URL = 'https://dpps-public-api.mc-manaman2297.workers.dev';   // เช่น 'https://your-server/api/activities?year=2569'
 
     function mapApiItem(row) {
       // ปรับชื่อฟิลด์จากระบบของคุณตรงนี้ เช่น
@@ -7141,6 +7141,23 @@
       const statItems = document.querySelectorAll('#mission-overview .mission-stat-item');
       const counters = gridEl.querySelectorAll('.mission-counter');
       let hasAnimated = false;
+
+      // รับตัวเลขจริงจาก API (เรียกจากส่วนไทม์ไลน์ด้านล่าง) — ข้อมูลตัวอย่างจะถูกแทนที่
+      // stats = { 'stat-activities': 17, 'stat-citizens': 1250 }, note = ข้อความใต้ตัวเลข เช่น 'ปีงบประมาณ 2570'
+      window.CivicStats = {
+        set: function (stats, note) {
+          MISSION_STATS_DATA.forEach(function (item, i) {
+            if (!(item.id in stats)) return;
+            const v = Math.max(0, Math.round(+stats[item.id] || 0));
+            const el = counters[i]; if (!el) return;
+            el.setAttribute('data-target', v);
+            el.setAttribute('data-suffix', '');
+            if (hasAnimated || reduceMotion) runCountUp(el);
+            const sub = el.closest('.mission-stat-item').querySelector('p.text-slate-400');
+            if (sub) sub.textContent = item.sublabel.replace(/\s*\(ข้อมูลตัวอย่าง\)/, '') + (note ? ' · ' + note : '');
+          });
+        }
+      };
 
       function runCountUp(el) {
         const target = parseInt(el.getAttribute('data-target'), 10) || 0;
@@ -7458,6 +7475,12 @@
           .then(function (d) {
             const list = Array.isArray(d) ? d : (d && (d.activities || d.data || d.items)) || [];
             setActivities(list, true);
+            if (d && d.summary && window.CivicStats) {
+              window.CivicStats.set({
+                'stat-activities': d.summary.activitiesHeld,
+                'stat-citizens': d.summary.participants
+              }, d.fiscalYear ? 'ปีงบประมาณ ' + d.fiscalYear : '');
+            }
           })
           .catch(function (e) { console.warn('[DPPsLab] ดึงข้อมูลกิจกรรมจาก API ไม่สำเร็จ — แสดงข้อมูลตัวอย่างแทน', e); });
       }
