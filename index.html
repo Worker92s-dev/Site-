@@ -1705,6 +1705,8 @@
     html .mission-act-name { font-size: 1.3125rem; line-height: 1.45; }
     html .mission-act-meta { font-size: 1.125rem; color: #DCE2EA; gap: 0.35rem 1.1rem; margin-top: 0.5rem; }
     html .mission-act-meta svg { width: 18px; height: 18px; }
+    html .mission-stage { display: inline-block; font-weight: 600; color: #7DD3FC; background: rgba(34, 184, 255, 0.12); border: 1px solid rgba(34, 184, 255, 0.3); padding: 0.1rem 0.7rem; border-radius: 999px; }
+    html.theme-light .mission-stage { color: #1D4ED8; background: rgba(29, 78, 216, 0.08); border-color: rgba(29, 78, 216, 0.25); }
     html .mission-act-detail { font-size: 1.125rem; color: #E6EAF0; font-weight: 400; line-height: 1.7; }
     @media (min-width: 1024px) {                                         /* จอใหญ่: แถวละ 2 การ์ด (เดิม 3) ข้อความไม่ถูกบีบ */
       html .mission-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -6084,7 +6086,7 @@
             gEl.appendChild(box);
           });
 
-          const outcomes = d.outcomes || [];
+          const outcomes = (d.outcomes || []).filter(function (o) { return o && o.value && !/^\s*\[.*\]\s*$/.test(String(o.value)); });
           document.getElementById('bu-panel-outcomes-wrap').classList.toggle('hidden', !outcomes.length);
           const oEl = document.getElementById('bu-panel-outcomes');
           oEl.innerHTML = '';
@@ -7082,10 +7084,15 @@
     ======================================================== */
     const TIMELINE_API_URL = 'https://dpps-public-api.mc-manaman2297.workers.dev';   // เช่น 'https://your-server/api/activities?year=2569'
 
-    // โลโก้ของโครงการที่ไม่ได้อยู่ใน 6 ภารกิจ (ใช้ในไทม์ไลน์เท่านั้น) — จับจากคำในชื่อโครงการที่ส่งมาจาก dashboard
+    // โครงการในระบบที่ชื่อไม่ตรงกับ 6 ภารกิจ — จับจากคำในชื่อโครงการที่ส่งมาจาก dashboard
+    // logo = โลโก้ที่ใช้ในไทม์ไลน์ · project = ให้นับเข้าหน้าโครงการไหน (รหัสจาก 6 ภารกิจ)
     const TIMELINE_EXTRA_LOGOS = [
-      { words: ['THE LEADER', 'สัมมนาเครือข่าย'], logo: 'data:image/webp;base64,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' },
+      { words: ['THE LEADER', 'สัมมนาเครือข่าย'], project: 'democratic-leader', logo: 'data:image/webp;base64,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' },
     ];
+
+    // โครงการที่ช่อง "สถานที่" ในระบบกรอกเป็นชื่อขั้นตอน (รับสมัคร, ประกาศรายชื่อ, รอบคัดเลือก ฯลฯ)
+    // → แสดงเป็นป้ายขั้นตอน ไม่ใช้ไอคอนหมุดแผนที่
+    const TIMELINE_STAGE_PROJECTS = ['senate-gbl', 'senate-quiz'];
 
     function mapApiItem(row) {
       // ปรับชื่อฟิลด์จากระบบของคุณตรงนี้ เช่น
@@ -7093,8 +7100,12 @@
       if (row && row.projectName && !row.logo) {
         const n = String(row.projectName).toLowerCase();
         const hit = TIMELINE_EXTRA_LOGOS.find(function (x) { return x.words.some(function (w) { return n.indexOf(w.toLowerCase()) !== -1; }); });
-        if (hit) row.logo = hit.logo;
+        if (hit) {
+          row.logo = hit.logo;
+          if (hit.project) row.project = hit.project;   // นับเข้าหน้าโครงการนั้น แต่ไทม์ไลน์ยังแสดงชื่อ+โลโก้ตามระบบ
+        }
       }
+      if (row && TIMELINE_STAGE_PROJECTS.indexOf(row.project) !== -1) row.isStage = true;
       return row;
     }
 
@@ -7338,7 +7349,7 @@
               '<div class="mission-act-name">' + esc(name) + '</div>' +
               '<div class="mission-act-meta">' +
                 '<span>' + ICON_CAL + fmtDate(a) + '</span>' +
-                (a.venue ? '<span>' + ICON_PIN + esc(a.venue) + '</span>' : '') +
+                (a.venue ? '<span>' + (a.isStage ? '<b class="mission-stage">' + esc(a.venue) + '</b>' : ICON_PIN + esc(a.venue)) + '</span>' : '') +
               '</div>' +
               (a.detail ? '<p class="mission-act-detail">' + esc(a.detail) + '</p>' : '') +
             '</div>' +
@@ -7498,6 +7509,7 @@
         render(clean);
         // ส่งต่อให้ Section 04.1 (หน้าโครงการ) ใช้ข้อมูลชุดเดียวกัน
         window.__DPPS_ACTIVITIES = clean;
+        window.__DPPS_ACTIVITIES_REAL = !!isReal;
         window.dispatchEvent(new CustomEvent('dpps:activities'));
         if (noteEl) noteEl.style.display = isReal ? 'none' : '';
       }
@@ -8313,7 +8325,8 @@
         barTitle.innerHTML = PX.logoHTML(p, 'w-8 h-8 rounded-lg shrink-0') + '<span class="text-sm font-semibold text-white truncate">' + esc(p.name) + '</span>';
         countEl.textContent = (i + 1) + ' / ' + PROJECTS.length;
 
-        const outcomes = (p.outcomes || []).filter(function (o) { return o && o.label; });
+        // ซ่อนผลลัพธ์ที่ยังเป็นค่าตัวอย่าง เช่น '[ระบุ]' — ใส่ตัวเลขจริงใน outcomes ของโครงการเมื่อไรก็แสดงเอง
+        const outcomes = (p.outcomes || []).filter(function (o) { return o && o.label && o.value && !/^\s*\[.*\]\s*$/.test(String(o.value)); });
         const missions = (p.missions || []).filter(Boolean);
 
         let h = '';
@@ -8337,10 +8350,9 @@
         h += '<div class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 space-y-14">';
 
         // ตัวเลขสรุป
-        h += '<section><div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">' +
+        h += '<section><div class="grid grid-cols-2 gap-3 sm:gap-4">' +
           statCard(acts.length ? acts.length + ' กิจกรรม' : '—', 'กิจกรรมในระบบ (ข้อมูลไทม์ไลน์)', 4) +
           statCard(sp.upcoming.length ? sp.upcoming.length + ' กิจกรรม' : '—', 'กำลังจะมาถึง', 5) +
-          outcomes.slice(0, 2).map(function (o, k) { return statCard(o.value, o.label, 6 + k); }).join('') +
           '</div></section>';
 
         // กิจกรรมถัดไป / ล่าสุด
@@ -8354,7 +8366,7 @@
             (when ? '<div class="inline-block mt-3 px-3 py-1 rounded-full text-[11px] font-semibold bg-accent-400/15 text-accent-400 border border-accent-400/30">' + when + '</div>' : '') + '</div>' +
             '<div class="min-w-0 md:border-l md:border-white/10 md:pl-8"><div class="text-lg sm:text-xl font-semibold text-white leading-snug">' + esc(feat.detail || '') + '</div>' +
             '<div class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-400"><span class="inline-flex items-center gap-1.5">' + ICON_CAL + PX.fmtDate(feat) + '</span>' +
-            (feat.venue ? '<span class="inline-flex items-center gap-1.5">' + ICON_PIN + esc(feat.venue) + '</span>' : '') + '</div></div></div></section>';
+            (feat.venue ? '<span class="inline-flex items-center gap-1.5">' + (feat.isStage ? '<b class="mission-stage">' + esc(feat.venue) + '</b>' : ICON_PIN + esc(feat.venue)) + '</span>' : '') + '</div></div></div></section>';
         }
 
         // ผลลัพธ์ + ประเด็นภารกิจ
@@ -8380,7 +8392,7 @@
                 '<span class="inline-flex items-center gap-1.5 font-semibold ' + (past ? 'text-slate-400' : 'text-accent-400') + '">' + ICON_CAL + PX.fmtDate(a) + '</span>' +
                 (past ? '<span class="text-slate-500">ดำเนินการแล้ว</span>' : '<span class="px-2 py-0.5 rounded-full bg-accent-400/15 text-accent-400 font-semibold">' + (PX.whenLabel(a) || 'กำลังจะมาถึง') + '</span>') + '</div>' +
                 '<div class="text-sm sm:text-base text-white mt-2 leading-relaxed">' + esc(a.detail || '') + '</div>' +
-                (a.venue ? '<div class="inline-flex items-center gap-1.5 text-xs text-slate-400 mt-2">' + ICON_PIN + esc(a.venue) + '</div>' : '') +
+                (a.venue ? '<div class="inline-flex items-center gap-1.5 text-xs text-slate-400 mt-2">' + (a.isStage ? '<b class="mission-stage">' + esc(a.venue) + '</b>' : ICON_PIN + esc(a.venue)) + '</div>' : '') +
                 '</div></div>';
             }).join('') + '</div></div></div>' +
             '<div class="plx-tl-meta" aria-hidden="true"><span id="plx-acts-count"></span><span class="bar"><span id="plx-acts-bar"></span></span></div></section>';
