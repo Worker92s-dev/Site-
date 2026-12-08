@@ -7181,7 +7181,16 @@
             el.setAttribute('data-suffix', '');
             if (hasAnimated || reduceMotion) runCountUp(el);
             const sub = el.closest('.mission-stat-item').querySelector('p.text-slate-400');
-            if (sub) sub.textContent = item.sublabel.replace(/\s*\(ข้อมูลตัวอย่าง\)/, '') + (note ? ' · ' + note : '');
+            if (sub) {
+              // ข้อความเดิมบรรทัดบน · "ปีงบประมาณ 2570" ขึ้นบรรทัดใหม่และห้ามตัดคำ
+              sub.textContent = item.sublabel.replace(/\s*\(ข้อมูลตัวอย่าง\)/, '');
+              if (note) {
+                const n = document.createElement('span');
+                n.textContent = note;
+                n.style.cssText = 'display:block;white-space:nowrap;margin-top:0.15rem';
+                sub.appendChild(n);
+              }
+            }
           });
         }
       };
