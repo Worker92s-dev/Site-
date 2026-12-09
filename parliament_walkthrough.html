@@ -800,7 +800,13 @@
                       sunDir: { value: new THREE.Vector3(-135, 118, 92).normalize() }, sunCol: { value: new THREE.Color(p.sun) } },
           vertexShader: REAL_SKY_VS, fragmentShader: REAL_SKY_FS });
       }
+      // มือถือ/แท็บเล็ต: การ์ดจอหลายรุ่นสร้างแผนที่แสงสะท้อน (PMREM) ไม่สำเร็จ → ผิววัตถุสะท้อนเป็นสีขาวทั้งจอในโหมดกลางวัน
+      // จึงไม่ใช้แผนที่แสงสะท้อนบนอุปกรณ์สัมผัส (ยังมีท้องฟ้า โทนฟิล์ม และแสงแดดครบ)
+      const REAL_ENV_OK = !(/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle/i.test(navigator.userAgent || '') ||
+        (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent || '')) ||
+        (window.matchMedia && matchMedia('(pointer: coarse)').matches));
       function realismEnv(mode) {
+        if (!REAL_ENV_OK) return null;
         if (realism.envs[mode]) return realism.envs[mode];
         if (!THREE.PMREMGenerator) return null;
         const p = REAL_PAL[mode] || REAL_PAL.day, sc = new THREE.Scene();
@@ -836,9 +842,10 @@
         }
         const prevTone = renderer.toneMapping;
         if (active) {
-          scene.environment = realismEnv(realism.mode);
+          const envTex = realismEnv(realism.mode);
+          scene.environment = envTex;
           renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = p.exp;
-          ambientLight.intensity *= p.amb; hemiLight.intensity *= p.hemi;   // ลดไฟแบนลง เพราะแสงสะท้อนช่วยเติมแล้ว
+          if (envTex) { ambientLight.intensity *= p.amb; hemiLight.intensity *= p.hemi; }   // ลดไฟแบนลงเฉพาะเมื่อมีแสงสะท้อนช่วยเติม (มือถือคงแสงเดิม)
           if (!realism.dome) { realism.dome = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 16), realismSkyMat(p, THREE.BackSide)); realism.dome.renderOrder = -10; realism.dome.frustumCulled = false; scene.add(realism.dome); }
           const u = realism.dome.material.uniforms; u.top.value.setHex(p.top); u.hor.value.setHex(p.hor); u.bot.value.setHex(p.bot); u.sunCol.value.setHex(p.sun);
           realism.dome.visible = true;
