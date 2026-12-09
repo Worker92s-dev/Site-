@@ -2112,7 +2112,7 @@
         <a href="#storytelling" class="nav-link text-slate-300 hover:text-white transition whitespace-nowrap">การทำงาน</a>
         <a href="#interactive-studio" class="nav-link text-slate-300 hover:text-white transition font-semibold tracking-wide" title="DPPsSTUDIO — DEMOCRACY • PEOPLE • PARTICIPATION">DPPsSTUDIO</a>
         <a href="#our-projects" class="nav-link text-slate-300 hover:text-white transition">โครงการ</a>
-        <a href="#mission-video-showcase" class="nav-link text-slate-300 hover:text-white transition">วิดีโอ</a>
+        <a href="#mission-video-showcase" class="nav-link text-slate-300 hover:text-white transition whitespace-nowrap">เรื่องราวของเรา</a>
         <a href="#digital-platforms" class="nav-link text-slate-300 hover:text-white transition">ช่องทางติดตาม</a>
         <a href="#enter-parliament" class="nav-link text-slate-300 hover:text-white transition">เดินชมภายใน</a>
         <a href="#brand-info" class="nav-link text-slate-300 hover:text-white transition">อัตลักษณ์</a>
@@ -5594,11 +5594,11 @@
           '  float la = logo.a * (1.0 - smoothstep(0.86, 1.0, pr)) * smoothstep(0.0, 0.12, lzs);',
           '  vec3 base = mix(edge, logo.rgb, la);',
           '  float diff = max(dot(n, uLight), 0.0);',
-          '  vec3 col = base * (0.5 + 0.55 * diff * uLightK);',
-          '  col += pow(max(dot(reflect(-uLight, n), V), 0.0), 36.0) * 0.22 * uLightK;',
+          '  vec3 col = base * (0.74 + 0.42 * diff * uLightK);',   // ด้านมืดของดาวสว่างขึ้น (เดิม 0.5)
+          '  col += pow(max(dot(reflect(-uLight, n), V), 0.0), 30.0) * 0.32 * uLightK;',
           '  float fr = pow(1.0 - lz, 3.2);',
           '  col = mix(col, edge * 1.25 + 0.08, fr * 0.55);',
-          '  col += uAtmo * fr * (0.15 + 0.5 * uHl);',
+          '  col += uAtmo * pow(1.0 - lz, 5.0) * (0.55 + 0.5 * uHl);',   // ขอบเรืองแสงบาง คมชิดขอบ
           '  gl_FragColor = vec4(min(col, vec3(1.0)), uOpacity);',
           '}'
         ].join('\n');
@@ -6581,8 +6581,8 @@
               L.planet.material.opacity = op;           // used by picking
               L.planet.material.depthWrite = op > 0.9;
               L.glow.material.color.copy(L.atmo);
-              L.glow.scale.set(size * 1.9, size * 1.9, 1);
-              L.glow.material.opacity = vis * (0.2 + 0.5 * L.hl) * (1 - 0.7 * L.dim);
+              L.glow.scale.set(size * 1.8, size * 1.8, 1);
+              L.glow.material.opacity = vis * 0.45 * L.hl * (1 - 0.7 * L.dim);   // รัศมีเรืองแสงเฉพาะดวงที่ชี้/เลือก (ปกติไม่มีแผ่นวงกลมด้านหลัง)
             } else {
               L.sprite.scale.set(size * (L.ax || 1), size * (L.ay || 1), 1);
               L.sprite.material.opacity = op;
